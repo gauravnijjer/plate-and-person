@@ -10,7 +10,7 @@ export const SCHEMA = [
     ['settle', 'Stillness after', 3, 0, 15, .5], ['promptMin', 'Prompt shown min', 2.6, 1, 10, .1],
     ['promptMax', 'Prompt gives up', 10, 3, 40, 1], ['fade', 'Text fade', 1.8, .3, 8, .1],
     ['lineGap', 'Between lines', 3.2, .5, 12, .1], ['recordHold', 'Label held', 10, 1, 40, 1], ['unlabel', 'Label struck out', 6, 1, 20, .5],
-    ['turnHold', 'Ending held', 12, 1, 60, 1], ['leave', 'Absence allowed', 2.5, .5, 12, .1],
+    ['turnHold', 'Ending held', 6, 1, 60, 1], ['readTime', 'Each line of history', 7.5, 3, 15, .5], ['giveBack', 'Return to own face (0 is off)', 14, 0, 40, .5], ['askTime', 'Each closing question', 9, 4, 20, .5], ['leave', 'Absence allowed', 2.5, .5, 12, .1],
     ['depart', 'Joining the sea', 8, 1, 30, .5]]],
   ['Head', [
     ['material', 'Material', 'clay', ['clay', 'dust']], ['headSize', 'Size', .74, .3, 1.3, .01],
@@ -44,8 +44,14 @@ export const SCHEMA = [
     ['idle', 'While no one is here', 'Step closer.\nMeet someone the book turned into a type.', 'text'],
     ['intro', 'Introduction', 'You chose to stand in front of this camera.\nWe do not know if the people in this book had that choice.\nThis is one of them. The book printed this face as a type, not a person.', 'text'],
     ['prompts', 'Prompts: left, right, up, down, then closing', 'Turn your head to the left.\nTo the right.\nLook up.\nLook down.\nIt moves with you.', 'text'],
+    ['context', 'History, while the face is theirs to move', 'In 1861 the British government asked its provinces in India for photographs of the people there.\nFour years earlier, much of India had risen against it. Historians say it wanted to know who might resist.\nThe editors admitted the pictures were taken “without any definite plan”. The government published them anyway.\nThree years after this book, a new law let it declare whole communities criminal by birth.', 'text'],
     ['noname', 'If the book gives no name', 'The book gives a label. It does not give a name.', 'text'], ['named', 'If it does. {name} is filled in', 'The book does give a name: {name}.', 'text'],
-    ['turn', 'Ending', 'We take this face back from its label.\nIt was never the Empire’s to classify.\nWe did not ask permission either. This sculpture is our guess, not the person.', 'text']]],
+    ['turn', 'Ending', 'We take this face back from its label.\nIt was never the Empire’s to classify.\nWe did not ask permission either. This sculpture is our guess, not the person.', 'text'],
+    ['aim', 'Why this piece exists', 'Why make this? The book taught people to look at a face and see a type.\nWe wanted you to spend time with one face instead.\nWe cannot undo the book. We can refuse its labels.', 'text'],
+    ['back', 'As the face goes back', 'Now the face goes back to you.', 'text'],
+    ['ask', 'Closing questions', 'If someone photographed you for a book like this, what label would they print?\nWho would decide? Would anyone ask you?\nOur software measured your face to make this work. We leave your label blank.', 'text'],
+    ['guesses', 'Labels tried on the visitor, each struck out', 'Your skin?\nYour faith?\nYour work?\nYour passport?', 'text'],
+    ['more', 'Invitation to read', 'There is more to know about this book.\nChoose “About the book”, top right.', 'text']]],
 ];
 export const DEFAULTS = Object.fromEntries(SCHEMA.flatMap(([, r]) => r.map(([k, , d]) => [k, d])));
 export const PRESETS = {
@@ -56,7 +62,7 @@ export const PRESETS = {
 };
 const KEY = 'people-of-india.config';
 // Words that were defaults before. A saved copy of these is replaced by the new words.
-const OLD = { openSecs: 20, opening: 'London, 1868. / The British government publishes The People of India.\nAfter the uprising of 1857, it photographed people across India. / The book sorted them into tribes and types.\nIt prints the names of its photographers. / Of these 36 people, it names two.\nNow a camera is being used on them again, by us. / That technology allows it does not make it right.\nNone of them could agree to this. / We do it to look again, with them at the centre.', idle: 'The People of India, 1868.\nStep closer.', intro: 'In 1868, the British Empire published The People of India.\nIt photographed people in order to sort and label them.\nThis is one of the people it labelled.', turn: 'We take this face back from its label.\nIt was never the Empire’s to classify.' };
+const OLD = { turnHold: 12, openSecs: 20, opening: 'London, 1868. / The British government publishes The People of India.\nAfter the uprising of 1857, it photographed people across India. / The book sorted them into tribes and types.\nIt prints the names of its photographers. / Of these 36 people, it names two.\nNow a camera is being used on them again, by us. / That technology allows it does not make it right.\nNone of them could agree to this. / We do it to look again, with them at the centre.', idle: 'The People of India, 1868.\nStep closer.', intro: 'In 1868, the British Empire published The People of India.\nIt photographed people in order to sort and label them.\nThis is one of the people it labelled.', turn: 'We take this face back from its label.\nIt was never the Empire’s to classify.' };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 for (const k in OLD) if (saved[k] === OLD[k]) delete saved[k];
 export const cfg = { ...DEFAULTS };

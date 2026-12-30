@@ -43,7 +43,7 @@ export class Relief {
   free(u) { this.group.remove(u.g); u.mesh?.geometry.dispose(); u.mat.dispose(); u.shade?.material.dispose(); }
   update(dt) { if (this.dirty) this.build(); const fade = this.o.fade ?? cfg.fade;
     this.units = this.units.filter(u => { const lit = !u.gone && ((this.o.sel || this.o.line) && !this.o.whole ? u.el.classList.contains('on') : true) && (this.o.when ? this.o.when() : true), to = lit ? 1 : 0; u.a = clamp(u.a + Math.sign(to - u.a) * dt / fade * (lit ? 1 : 1.5)); if (Math.abs(u.a - to) < dt / fade) u.a = to;
-      const e = ease(u.a), hov = this.o.button && (u.el.matches(':hover') || u.el.matches(':focus-visible')); u.hov = mix(u.hov || 0, +!!hov, 1 - Math.exp(-dt * 12)); u.g.visible = u.a > 0; u.mat.uniforms.uA.value = e; u.mat.uniforms.uInk.value.copy(this.o.dark ? DARK : linear).multiplyScalar(this.o.max * (1 - u.hov) + u.hov); if (this.o.button) { u.g.position.z = u.z0 ??= u.g.position.z; u.g.position.z += u.hov * .012; }
+      const e = ease(u.a), hov = this.o.button && (u.el.matches(':hover') || u.el.matches(':focus-visible') || u.el.classList.contains('call') && Math.sin(performance.now() / 420) > -.35); u.hov = mix(u.hov || 0, +!!hov, 1 - Math.exp(-dt * 12)); u.g.visible = u.a > 0; u.mat.uniforms.uA.value = e; u.mat.uniforms.uInk.value.copy(this.o.dark ? DARK : linear).multiplyScalar(this.o.max * (1 - u.hov) + u.hov); if (this.o.button) { u.g.position.z = u.z0 ??= u.g.position.z; u.g.position.z += u.hov * .012; }
       if (u.shade) u.shade.material.uniforms.a.value = e * this.o.back; if (u.gone && u.a <= 0) { this.free(u); return false; } return true; }); }
 }
 const DARK = new THREE.Color(.11, .075, .05);

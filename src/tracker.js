@@ -21,7 +21,7 @@ export class Tracker {
     try { await this.inWorker(T); } catch (e) { console.warn('Tracking runs on the page instead', e); await this.onPage(T); }
   }
   inWorker(T) { return new Promise((yes, no) => { const w = new Worker(new URL('./tracker.worker.js', import.meta.url)); w.onerror = e => { w.terminate(); no(new Error(e.message)); };
-    w.onmessage = ({ data: m }) => { if (m.failed) { w.terminate(); return no(new Error(m.failed)); } if (m.ready) { this.worker = w; return yes(); } if (m.bad) console.warn(m.bad); this.busy = false; if (!this.error) this.take(m.r); }; w.postMessage({ init: true, ...T }); }); }
+    w.onmessage = ({ data: m }) => { if (m.failed) { w.terminate(); return no(new Error(m.failed)); } if (m.ready) { this.edges = m.edges; this.worker = w; return yes(); } if (m.bad) console.warn(m.bad); this.busy = false; if (m.mask) this.mask = { ...m.mask, n: (this.mask?.n || 0) + 1 }; if (!this.error) this.take(m.r); }; w.postMessage({ init: true, ...T }); }); }
   // For browsers that cannot track in the background.
   async onPage(T) { const bin = await raw(T.wasm), make = delegate => FaceLandmarker.createFromOptions({ wasmLoaderPath: T.loader, wasmBinaryPath: URL.createObjectURL(new Blob([bin], { type: 'application/wasm' })) }, { baseOptions: { modelAssetPath: T.model, delegate }, runningMode: 'VIDEO', numFaces: 2, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
     const { FaceLandmarker } = await import('../vendor/mediapipe/vision_bundle.mjs'); try { this.lm = await make('GPU'); } catch { this.lm = await make('CPU'); } }
@@ -34,16 +34,19 @@ export class Tracker {
   }
   // A no is a no: do not ask again unless the visitor changes the setting themselves.
   async wait() { try { const p = await navigator.permissions.query({ name: 'camera' }); p.onchange = () => { if (p.state === 'granted') { p.onchange = null; this.open(); } }; } catch {} }
+  // Load the outline model shortly before the ending needs it.
+  prepare() { this.worker?.postMessage({ outline: new URL('models/selfie_segmenter.tflite', document.baseURI).href }); }
   retry() { clearTimeout(this.t); this.t = setTimeout(() => this.open(), 4000); }
   // Returns null when no one is there. Everything stays in memory; no frame is kept.
   read(now, interval) {
     const v = this.video; if (!(this.lm || this.worker) || this.error || this.busy || v.readyState < 2 || now - this.last < interval || v.currentTime === this.vt) return this.face;
     this.vt = v.currentTime; this.fps += (1000 / Math.max(1, now - this.last) - this.fps) * .1; this.last = now;
-    if (this.worker) { this.busy = true; createImageBitmap(v).then(frame => this.worker.postMessage({ frame, now }, [frame]), () => { this.busy = false; }); return this.face; }
+    if (this.worker) { this.busy = true; createImageBitmap(v).then(frame => this.worker.postMessage({ frame, now, full: this.full }, [frame]), () => { this.busy = false; }); return this.face; }
     return this.take(this.lm.detectForVideo(v, now));
   }
   take(r) { const v = this.video; if (!r) return this.face = null; let best = -1, size = 0;
     r.faceLandmarks.forEach((l, i) => { const h = Math.hypot((l[10].x - l[152].x) * v.videoWidth / v.videoHeight, l[10].y - l[152].y); if (h > size) { size = h; best = i; } });
+    this.wire = best < 0 ? null : r.wire?.[best] || null;
     if (best < 0 || !r.facialTransformationMatrixes[best]) return this.face = null;
     const l = r.faceLandmarks[best], q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(new THREE.Matrix4().fromArray(r.facialTransformationMatrixes[best].data)));
     q.y *= -1; q.z *= -1;                                   // reflect left-right

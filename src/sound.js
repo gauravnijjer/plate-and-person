@@ -2,7 +2,7 @@
 import { cfg, setCfg, onChange } from './config.js';
 
 // How open the sound is in each part of the visit: [brightness Hz, body, breath, voices].
-const MOODS = { intro: [420, .8, .7, .55], sea: [300, .75, 1, .35], mirror: [340, .85, .6, .45], dissolve: [900, 1, .9, .8], prompts: [620, .9, .5, .6], record: [260, 1, .35, .2], turn: [1100, .95, .8, 1], depart: [420, .7, 1, .5], reading: [220, .4, .4, .12] };
+const MOODS = { intro: [420, .8, .7, .55], sea: [300, .75, 1, .35], mirror: [340, .85, .6, .45], dissolve: [900, 1, .9, .8], prompts: [620, .9, .5, .6], context: [480, .95, .5, .5], back: [900, 1, .9, .9], ask: [340, .8, .6, .35], more: [420, .8, .8, .5], record: [260, 1, .35, .2], turn: [1100, .95, .8, 1], depart: [420, .7, 1, .5], reading: [220, .4, .4, .12] };
 const NOTES = { low: [110, 146.83, 164.81, 220], open: [164.81, 220, 246.94, 293.66, 329.63] };
 
 export function compose(ctx, out) {
@@ -28,7 +28,7 @@ export function compose(ctx, out) {
     for (const [m, v] of [[1, 1], [1.004, .6], [2, .18]]) { const o = ctx.createOscillator(), a = g(v, e); o.type = m === 2 ? 'sine' : 'triangle'; o.frequency.value = f * m; slow(o.detune, .2 + Math.random() * .1, 5); o.connect(a); o.start(at); o.stop(at + dur + .1); } };
   let mood = 'sea';
   const set = (name, over = 4) => { mood = name; const [c, b, r, v] = MOODS[name] || MOODS.sea, t = ctx.currentTime; for (const [p, x] of [[cut.frequency, c], [body.gain, b], [breath.gain, r], [voices.gain, v]]) p.setTargetAtTime(x, t, over / 3); };
-  const pick = () => { const n = mood === 'turn' || mood === 'dissolve' ? NOTES.open : NOTES.low; return n[Math.random() * n.length | 0]; };
+  const pick = () => { const n = mood === 'turn' || mood === 'dissolve' || mood === 'back' ? NOTES.open : NOTES.low; return n[Math.random() * n.length | 0]; };
   const cue = name => { const now = ctx.currentTime + .02, hit = (at, dur, f0, f1, q, v, up = .3) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), e = ctx.createGain(); s.buffer = hiss; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + dur); e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(v, at + dur * up); e.gain.exponentialRampToValueAtTime(.0004, at + dur); s.connect(f).connect(e).connect(bus); s.start(at, Math.random() * .8); s.stop(at + dur + .05); };
     if (name === 'page') { hit(now, 1.1, 900, 2600, .8, .10, .5); hit(now + 1.0, .35, 1500, 500, .7, .07, .1); }
     if (name === 'match') { hit(now, .7, 2600, 700, .6, .07, .12); hit(now + .3, 2.2, 500, 240, .5, .05); }

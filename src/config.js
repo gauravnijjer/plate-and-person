@@ -1,0 +1,70 @@
+// [key, label, default, type/min, max, step]
+export const SCHEMA = [
+  ['Opening and sound', [
+    ['gate', 'First screen', 'This work uses your camera.\nYour face will move a sculpture of someone photographed for a British book in 1868.\nYour picture stays on this device. Nothing is recorded or sent.', 'text'],
+    ['openSecs', 'Opening length in seconds (0 is off)', 80, 0, 180, 1], ['sound', 'Sound', true, 'bool'], ['volume', 'Volume', .6, 0, 1, .01],
+    ['opening', 'Opening words. One line for each of the ten steps, / breaks a line', 'London, 1868.\nThe British government publishes a book. / It is called The People of India.\nPeople in India rose against British rule in 1857. / Britain now wanted pictures of those it ruled.\nUnder each photograph, the book printed a label. / A tribe, a caste, a type.\nThese are 36 of the people in it.\nThe book prints the names of its photographers. / Of these 36 people, it names two.\nStand where they stood. / The book says some were detained until the photographer came.\nNow we point a camera at them again. / That technology allows this does not make it right.\nNone of them could agree to this. / So we begin by taking the labels away.\nWe do it to look again, / with them at the centre.', 'text']]],
+  ['Timing (seconds)', [
+    ['arrive', 'Noticing', 1.2, .2, 6, .1], ['mirrorIn', 'Mirror fades in', 3.5, .5, 12, .1],
+    ['mirrorHold', 'Own face held', 13, 0, 40, .5], ['dissolve', 'Transformation', 11, 2, 40, .5],
+    ['settle', 'Stillness after', 3, 0, 15, .5], ['promptMin', 'Prompt shown min', 2.6, 1, 10, .1],
+    ['promptMax', 'Prompt gives up', 10, 3, 40, 1], ['fade', 'Text fade', 1.8, .3, 8, .1],
+    ['lineGap', 'Between lines', 3.2, .5, 12, .1], ['recordHold', 'Label held', 10, 1, 40, 1], ['unlabel', 'Label struck out', 6, 1, 20, .5],
+    ['turnHold', 'Ending held', 12, 1, 60, 1], ['leave', 'Absence allowed', 2.5, .5, 12, .1],
+    ['depart', 'Joining the sea', 8, 1, 30, .5]]],
+  ['Head', [
+    ['material', 'Material', 'clay', ['clay', 'dust']], ['headSize', 'Size', .74, .3, 1.3, .01],
+    ['tone', 'Colour', '#b5714a', 'color'], ['shade', 'Shadow colour', '#120a08', 'color'],
+    ['dustSize', 'Dust size', 1.6, .5, 6, .1], ['edge', 'Dissolve grain', 60, 8, 200, 1],
+    ['breath', 'Breathing', .7, 0, 2, .05], ['detail', 'Surface detail', 1, 0, 3, .05]]],
+  ['Light', [
+    ['key', 'Key strength', 1.05, 0, 2, .01], ['keyAngle', 'Key direction', -48, -180, 180, 1],
+    ['keyHeight', 'Key height', 38, -60, 90, 1], ['wrap', 'Softness', .16, 0, 1, .01],
+    ['fill', 'Fill', .17, 0, .6, .01], ['rim', 'Edge light', .34, 0, 1.5, .01],
+    ['ao', 'Crease depth', 1, 0, 2, .01], ['gloss', 'Sheen', .15, 0, .8, .01], ['glow', 'Warmth in shadow', .2, 0, 2, .05], ['beam', 'Light in the air', 1, 0, 2.5, .01], ['shadows', 'Cast shadows', true, 'bool']]],
+  ['Movement', [
+    ['poseLag', 'Head lag', .13, 0, 1, .01], ['faceLag', 'Expression lag', .07, 0, .8, .01],
+    ['poseGain', 'Head amount', 1, .3, 1.8, .01], ['faceGain', 'Expression amount', .85, 0, 1.8, .01],
+    ['sway', 'Follow position', .35, 0, 1, .01], ['turnAngle', 'Turn needed °', 14, 5, 35, 1],
+    ['nodAngle', 'Nod needed °', 9, 4, 25, 1], ['minFace', 'Face size to begin', .16, .05, .5, .01]]],
+  ['Sea of faces', [
+    ['seaCount', 'Faces', 46, 0, 80, 1], ['seaBright', 'Brightness', .5, 0, 1, .01],
+    ['seaVisit', 'During a visit', .03, 0, .4, .01], ['seaDrift', 'Drift', .5, 0, 3, .01],
+    ['seaLife', 'Life of a face (s)', 34, 6, 120, 1], ['seaDepth', 'Depth', 3.2, .5, 7, .1],
+    ['seaScale', 'Size', 1, .3, 2.5, .05]]],
+  ['Picture', [
+    ['bg', 'Background', '#050505', 'color'], ['grain', 'Grain', .07, 0, .4, .01],
+    ['vignette', 'Vignette', .55, 0, 1, .01], ['mirrorColour', 'Mirror colour', 1, 0, 1, .01],
+    ['mirrorBright', 'Mirror brightness', 1, .2, 1.2, .01]]],
+  ['Text', [
+    ['layout', 'Layout', 'side', ['side', 'below']], ['ink', 'Colour', '#e9e6e0', 'color'],
+    ['font', 'Typeface (reading page)', 'Helvetica Neue', ['Helvetica Neue', 'Avenir Next', 'Futura', 'Gill Sans', 'Arial', 'system-ui']],
+    ['weight', 'Weight (reading page)', 300, 100, 700, 100], ['textSize', 'Size', 1, .5, 2.2, .05],
+    ['track', 'Letter spacing', 0, -.03, .12, .005], ['showSource', 'Show source', true, 'bool'], ['plateSize', 'Photograph size', 1, .5, 1.6, .05],
+    ['idle', 'While no one is here', 'Step closer.\nMeet someone the book turned into a type.', 'text'],
+    ['intro', 'Introduction', 'You chose to stand in front of this camera.\nWe do not know if the people in this book had that choice.\nThis is one of them. The book printed this face as a type, not a person.', 'text'],
+    ['prompts', 'Prompts: left, right, up, down, then closing', 'Turn your head to the left.\nTo the right.\nLook up.\nLook down.\nIt moves with you.', 'text'],
+    ['noname', 'If the book gives no name', 'The book gives a label. It does not give a name.', 'text'], ['named', 'If it does. {name} is filled in', 'The book does give a name: {name}.', 'text'],
+    ['turn', 'Ending', 'We take this face back from its label.\nIt was never the Empire’s to classify.\nWe did not ask permission either. This sculpture is our guess, not the person.', 'text']]],
+];
+export const DEFAULTS = Object.fromEntries(SCHEMA.flatMap(([, r]) => r.map(([k, , d]) => [k, d])));
+export const PRESETS = {
+  Terracotta: {},
+  Basalt: { tone: '#5d5a58', shade: '#050506', key: 1.35, gloss: .42, rim: .5, glow: 0 },
+  Bronze: { tone: '#7c5230', shade: '#070403', key: 1.2, gloss: .75, rim: .55, glow: .2, detail: .6 },
+  Dust: { material: 'dust', key: 1.5, fill: .24, dustSize: 1.7 },
+};
+const KEY = 'people-of-india.config';
+// Words that were defaults before. A saved copy of these is replaced by the new words.
+const OLD = { openSecs: 20, opening: 'London, 1868. / The British government publishes The People of India.\nAfter the uprising of 1857, it photographed people across India. / The book sorted them into tribes and types.\nIt prints the names of its photographers. / Of these 36 people, it names two.\nNow a camera is being used on them again, by us. / That technology allows it does not make it right.\nNone of them could agree to this. / We do it to look again, with them at the centre.', idle: 'The People of India, 1868.\nStep closer.', intro: 'In 1868, the British Empire published The People of India.\nIt photographed people in order to sort and label them.\nThis is one of the people it labelled.', turn: 'We take this face back from its label.\nIt was never the Empire’s to classify.' };
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+for (const k in OLD) if (saved[k] === OLD[k]) delete saved[k];
+export const cfg = { ...DEFAULTS };
+const subs = [];
+export const onChange = f => { subs.push(f); f(); };
+export function setCfg(patch) {
+  for (const [k, v] of Object.entries(patch)) if (k in DEFAULTS && typeof v === typeof DEFAULTS[k]) cfg[k] = v;
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {}
+  subs.forEach(f => f());
+}
+setCfg(saved);

@@ -1,0 +1,543 @@
+{
+ "source": "The People of India, Volume One. Edited by J. Forbes Watson and John William Kaye. London: India Museum, 1868. Internet Archive scan peopleofindiaser01greauoft.",
+ "plates": [
+  {
+   "id": "1",
+   "label": [
+    "SONTHAL.",
+    "ABORIGINAL.",
+    "BHAUGULPORE HILLS."
+   ],
+   "quote": "timid, cowardly towards mankind, but brave when confronted with wild animals",
+   "quotePdfPage": 15,
+   "platePdfPage": 17,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/1.jpg",
+   "note": "The same page says the Santal people were famous for their rebellion of 1855. That rising is still commemorated every June, as Hul Diwas."
+  },
+  {
+   "id": "3",
+   "label": [
+    "PAHARI.",
+    "SUPPOSED ABORIGINAL.",
+    "BHAUGULPORE HILLS."
+   ],
+   "quote": "His great delight is to lounge in the nearest markets",
+   "quotePdfPage": 22,
+   "platePdfPage": 23,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/3.jpg",
+   "note": "The page tells us what the writer thought of a whole people. It tells us nothing about this man."
+  },
+  {
+   "id": "4",
+   "label": [
+    "MULLICK.",
+    "SOONEE MAHOMEDAN.",
+    "BEHAR."
+   ],
+   "quote": "the generality of the Mulliks are a turbulent people",
+   "quotePdfPage": 26,
+   "platePdfPage": 27,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/4.jpg",
+   "note": "The same page says that people of this community read and wrote Persian and Urdu, and held government offices."
+  },
+  {
+   "id": "6",
+   "label": [
+    "MUSAHAR.",
+    "LOW CASTE HINDOO.",
+    "BEHAR."
+   ],
+   "quote": "The descriptive particulars respecting the Musahars will be supplied on a separate slip",
+   "quotePdfPage": 32,
+   "platePdfPage": 33,
+   "name": null,
+   "slip": true,
+   "image": "data/plates/6.jpg",
+   "note": "The book had a label for this person before it had a description."
+  },
+  {
+   "id": "7",
+   "label": [
+    "RUJWAR.",
+    "LOW CASTE HINDOO.",
+    "BEHAR."
+   ],
+   "quote": "they have taken to a vagabond life",
+   "quotePdfPage": 36,
+   "platePdfPage": 37,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/7.jpg",
+   "note": "The same page says these families had lost the land they were given for guarding the hill passes. Then it blames them for wandering."
+  },
+  {
+   "id": "8",
+   "label": [
+    "DOSADH.",
+    "LOW CASTE HINDOO.",
+    "BEHAR."
+   ],
+   "quote": "The descriptive particulars respecting the Dosadhs will be supplied on a separate slip",
+   "quotePdfPage": 40,
+   "platePdfPage": 41,
+   "name": null,
+   "slip": true,
+   "image": "data/plates/8.jpg",
+   "note": "“Low caste” is printed here as though it were a fact about a face."
+  },
+  {
+   "id": "10",
+   "label": [
+    "RAJBANSI.",
+    "ABORIGINAL, NOW HINDOOS.",
+    "BEHAR."
+   ],
+   "quote": "only the lowest of the people \"could tolerate the very name of Kocch\"",
+   "quotePdfPage": 46,
+   "platePdfPage": 47,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/10.jpg",
+   "note": "People called themselves Rajbansi. The book answers by telling them what they used to be called."
+  },
+  {
+   "id": "12",
+   "label": [
+    "DOME.",
+    "HINDOO OUTCASTE.",
+    "BEHAR."
+   ],
+   "quote": "they are employed in most menial offices, and bear a bad character",
+   "quotePdfPage": 52,
+   "platePdfPage": 53,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/12.jpg",
+   "note": "The same page says they made baskets and mats, and brought the fire for funerals. The label says outcaste."
+  },
+  {
+   "id": "13",
+   "label": [
+    "AHEER.",
+    "HINDOO.",
+    "SHAHABAD."
+   ],
+   "quote": "An Aheer, according to Menu, is of mixed origin",
+   "quotePdfPage": 55,
+   "platePdfPage": 57,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/13.jpg",
+   "note": "The book looks for this person in an ancient text about mixed origins. The person was in front of the camera."
+  },
+  {
+   "id": "14",
+   "label": [
+    "CHEROO.",
+    "ABORIGINAL (HINDOO).",
+    "PALAMOW."
+   ],
+   "quote": "He is consequently a Cheroo of the best blood",
+   "quotePdfPage": 60,
+   "platePdfPage": 61,
+   "name": "Baboo Hur Buksh Rae",
+   "slip": false,
+   "image": "data/plates/14.jpg",
+   "note": "He held an estate of 370 villages, and the book prints his name. It still measures him by his blood."
+  },
+  {
+   "id": "15",
+   "label": [
+    "ORAON COLE.",
+    "ABORIGINAL.",
+    "CHOTA NAGPOOR."
+   ],
+   "quote": "round, good-humoured faces of rather a lower type",
+   "quotePdfPage": 64,
+   "platePdfPage": 67,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/15.jpg",
+   "note": "“Lower” does not describe a face. It is a ranking, made by the people who controlled the camera."
+  },
+  {
+   "id": "18",
+   "label": [
+    "LURKA COLE.",
+    "ABORIGINAL (\"FIGHTING COLE\").",
+    "CHOTA NAGPOOR."
+   ],
+   "quote": "the facial angle as good as in the Hindoo races",
+   "quotePdfPage": 76,
+   "platePdfPage": 77,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/18.jpg",
+   "note": "The book admits that the proper name of this people is Ho. The label still calls them “fighting”."
+  },
+  {
+   "id": "20",
+   "label": [
+    "KOREWAH.",
+    "ABORIGINAL.",
+    "CHOTA NAGPOOR."
+   ],
+   "quote": "it was found necessary to detain them for some days, and their alarm at this was excessive",
+   "quotePdfPage": 86,
+   "platePdfPage": 87,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/20.jpg",
+   "note": "This is the book’s own account. People were brought in to be photographed, and held until the photographer arrived."
+  },
+  {
+   "id": "23",
+   "label": [
+    "BHOGTA.",
+    "ABORIGINAL.",
+    "CHOTA NAGPOOR."
+   ],
+   "quote": "The specimen given in the photograph",
+   "quotePdfPage": 96,
+   "platePdfPage": 97,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/23.jpg",
+   "note": "“Specimen” is a word for a plant or an insect. The same page says this was the son of a well-known landowner."
+  },
+  {
+   "id": "24",
+   "label": [
+    "CHUTTRO RAJAH.",
+    "HINDOO RAJPOOT.",
+    "CHOTA NAGPOOR."
+   ],
+   "quote": "due rather to a succession of marriages … than to direct descent",
+   "quotePdfPage": 100,
+   "platePdfPage": 101,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/24.jpg",
+   "note": "The label calls him a Rajah. The page questions his ancestry."
+  },
+  {
+   "id": "27",
+   "label": [
+    "KHANTI.",
+    "WILD FRONTIER TRIBE.",
+    "ASSAM."
+   ],
+   "quote": "addicted as they are to opium and habitual indolence",
+   "quotePdfPage": 106,
+   "platePdfPage": 107,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/27.jpg",
+   "note": "In January 1839 the Khamti rose against the British at Sadiya. The book praises their metalwork, then calls them idle."
+  },
+  {
+   "id": "29",
+   "label": [
+    "SINGPHO.",
+    "WARLIKE FRONTIER TRIBE (LAOS)."
+   ],
+   "quote": "by far the most powerful and formidable of all the hill tribes",
+   "quotePdfPage": 113,
+   "platePdfPage": 115,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/29.jpg",
+   "note": "The next page says that the Singpho grew tea with much success. Britain built an industry on the tea of Assam. The label says warlike."
+  },
+  {
+   "id": "30",
+   "label": [
+    "MEEREE.",
+    "HILL TRIBE.",
+    "ASSAM."
+   ],
+   "quote": "Like many other semi-civilized tribes they hang on the skirts of the forests",
+   "quotePdfPage": 118,
+   "platePdfPage": 119,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/30.jpg",
+   "note": "The same page calls them industrious. “Civilized” is used here to rank people, not to describe them."
+  },
+  {
+   "id": "33",
+   "label": [
+    "SONAI.",
+    "ASSAM."
+   ],
+   "quote": "The descriptive particulars respecting the Sonais will be supplied on a separate slip",
+   "quotePdfPage": 130,
+   "platePdfPage": 131,
+   "name": null,
+   "slip": true,
+   "image": "data/plates/33.jpg",
+   "note": "The book published this photograph without a word about the person in it."
+  },
+  {
+   "id": "34",
+   "label": [
+    "DOOANEEAH.",
+    "MIXED RACE.",
+    "ASSAM."
+   ],
+   "quote": "no permanent reliance could ever be placed in them",
+   "quotePdfPage": 134,
+   "platePdfPage": 135,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/34.jpg",
+   "note": "The same page says these families had been enslaved. Then it asks how useful they would be to the army."
+  },
+  {
+   "id": "35",
+   "label": [
+    "KACHARI.",
+    "OF TIBETAN ORIGIN.",
+    "ASSAM."
+   ],
+   "quote": "no longer savages or herdsmen, but wholly cultivators",
+   "quotePdfPage": 137,
+   "platePdfPage": 139,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/35.jpg",
+   "note": "The same page says that this people call themselves Bodo. The label does not."
+  },
+  {
+   "id": "36",
+   "label": [
+    "RENGMA NAGA.",
+    "MARAUDING HILL TRIBE.",
+    "ASSAM."
+   ],
+   "quote": "known to the inhabitants of the plains only as robbers and murderers",
+   "quotePdfPage": 141,
+   "platePdfPage": 143,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/36.jpg",
+   "note": "The label accuses a whole people of a crime. It does not ask them to answer."
+  },
+  {
+   "id": "37",
+   "label": [
+    "HILL NAGA.",
+    "MARAUDING TRIBE.",
+    "CACHAR."
+   ],
+   "quote": "of their social economy but little has been accurately ascertained",
+   "quotePdfPage": 141,
+   "platePdfPage": 145,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/37.jpg",
+   "note": "The book admits how little it knows. The label says marauding anyway."
+  },
+  {
+   "id": "37a",
+   "label": [
+    "MARA NAGA.",
+    "MARAUDING TRIBE.",
+    "MUNNIPORE."
+   ],
+   "quote": "wild tribes inhabiting a comparatively unexplored tract",
+   "quotePdfPage": 141,
+   "platePdfPage": 147,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/37a.jpg",
+   "note": "“Unexplored” means that the British had not been there. People already lived there."
+  },
+  {
+   "id": "39",
+   "label": [
+    "KOOKIE.",
+    "ROBBER TRIBES.",
+    "CACHAR."
+   ],
+   "quote": "the restlessness which characterises all savages",
+   "quotePdfPage": 152,
+   "platePdfPage": 153,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/39.jpg",
+   "note": "The same page repeats a rumour that this people were cannibals, and then admits that it was a fable."
+  },
+  {
+   "id": "41",
+   "label": [
+    "INTERPRETER AT DARJEELING.",
+    "TIBETAN.",
+    "BHOTAN."
+   ],
+   "quote": "It is impossible to estimate, with anything approaching to accuracy, the population",
+   "quotePdfPage": 159,
+   "platePdfPage": 161,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/41.jpg",
+   "note": "The British relied on interpreters to speak to people here. The book does not print this interpreter’s name."
+  },
+  {
+   "id": "42",
+   "label": [
+    "BHOTANESE.",
+    "CHIEFLY OF TIBETAN ORIGIN.",
+    "BHOTAN."
+   ],
+   "quote": "they can scarcely be dignified with the name of constitution",
+   "quotePdfPage": 159,
+   "platePdfPage": 163,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/42.jpg",
+   "note": "Britain had gone to war with Bhutan in 1864. Four years later, the book mocks its laws."
+  },
+  {
+   "id": "44",
+   "label": [
+    "BHOTIA.",
+    "TRANS-HIMALAYAN.",
+    "SIKHIM."
+   ],
+   "quote": "that petty state of 1,600 square miles",
+   "quotePdfPage": 168,
+   "platePdfPage": 169,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/44.jpg",
+   "note": "British troops had invaded Sikkim in 1861. Here the book calls the country petty."
+  },
+  {
+   "id": "45",
+   "label": [
+    "BHOTIA FEMALE.",
+    "TRANS-HIMALAYAN.",
+    "SIKHIM."
+   ],
+   "quote": "retained unchanged … the lingual and physical characteristics",
+   "quotePdfPage": 168,
+   "platePdfPage": 171,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/45.jpg",
+   "note": "The label gives a people, a region and a sex. No one wrote down a name."
+  },
+  {
+   "id": "46",
+   "label": [
+    "LEPCHA.",
+    "ABORIGINAL.",
+    "SIKHIM."
+   ],
+   "quote": "Their habits are incurably erratic",
+   "quotePdfPage": 174,
+   "platePdfPage": 175,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/46.jpg",
+   "note": "The writer treats moving home as a fault of character. It was a way of farming."
+  },
+  {
+   "id": "47",
+   "label": [
+    "LEPCHA.",
+    "ABORIGINAL.",
+    "SIKHIM."
+   ],
+   "quote": "rather difficult for strangers to distinguish the sexes",
+   "quotePdfPage": 174,
+   "platePdfPage": 177,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/47.jpg",
+   "note": "The difficulty belongs to the stranger, not to the person in the photograph."
+  },
+  {
+   "id": "51",
+   "label": [
+    "CHEBOO LAMA, MINISTER OF SIKHIM.",
+    "TIBETAN.",
+    "SIKHIM."
+   ],
+   "quote": "the most enlightened and intelligent native I ever met",
+   "quotePdfPage": 185,
+   "platePdfPage": 187,
+   "name": "Cheboo Lama",
+   "slip": false,
+   "image": "data/plates/51.jpg",
+   "note": "He had helped a British expedition into Sikkim, and he is named. The praise works by insulting everyone else."
+  },
+  {
+   "id": "52",
+   "label": [
+    "LAMA (BUDDHIST PRIEST).",
+    "TIBETAN.",
+    "PEMIANCHI, IN TIBET."
+   ],
+   "quote": "He differs in no important respect from the priest depicted under the name Bhotee Lama",
+   "quotePdfPage": 190,
+   "platePdfPage": 191,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/52.jpg",
+   "note": "The book says that one priest is much like another. It does not print this one’s name."
+  },
+  {
+   "id": "53",
+   "label": [
+    "TIBETAN.",
+    "BUDDHIST.",
+    "TIBET."
+   ],
+   "quote": "The Tartarian cast of features is strongly marked",
+   "quotePdfPage": 193,
+   "platePdfPage": 195,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/53.jpg",
+   "note": "The book reads a face as evidence of race. A face is not evidence. It belongs to a person."
+  },
+  {
+   "id": "54",
+   "label": [
+    "BHOTIA.",
+    "BUDDHIST.",
+    "TIBET."
+   ],
+   "quote": "uncouth and, to us, unutterable, combinations of consonants",
+   "quotePdfPage": 193,
+   "platePdfPage": 197,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/54.jpg",
+   "note": "“Unutterable” to the writer, that is. Tibetan has been a written language for more than a thousand years."
+  },
+  {
+   "id": "55",
+   "label": [
+    "BHOTIA FEMALE.",
+    "BUDDHIST.",
+    "NEAR LHASSA, TIBET."
+   ],
+   "quote": "The difference between the Tibetans proper and the so-called Bhotias is but trifling",
+   "quotePdfPage": 193,
+   "platePdfPage": 199,
+   "name": null,
+   "slip": false,
+   "image": "data/plates/55.jpg",
+   "note": "The label gives a people, a religion and a place. No one wrote down a name."
+  }
+ ]
+}

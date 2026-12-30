@@ -1,0 +1,81 @@
+// The room the story is told in: a table at night, an oil lamp, shelves in the dark, and a photographer's camera.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/Reflector.js';
+import { scene, solid, cam, CAST, rig, mix } from './space.js';
+export const Y = -.17; // the table top
+export const room = new THREE.Group(); room.visible = false; scene.add(room);
+let seed = 7; const rnd = (a = 0, b = 1) => { seed = seed * 16807 % 2147483647; return a + (b - a) * (seed - 1) / 2147483646; };
+const canvas = (w, h, f, rx = 1, ry = 1) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
+const srgb = t => { t.colorSpace = THREE.SRGBColorSpace; return t; };
+export const put = (o, to = room, cast = true) => { o.traverse(m => { if (m.isMesh) { m.castShadow = cast; m.receiveShadow = true; if (cast) m.layers.enable(CAST); } }); to.add(o); return o; };
+const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+
+// ---- wood: long uneven grain in boards
+const grain = (base, dark, light, boards) => (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); const bh = h / boards;
+  for (let b = 0; b < boards; b++) { x.save(); x.beginPath(); x.rect(0, b * bh, w, bh); x.clip(); x.fillStyle = rnd() < .5 ? dark : light; x.globalAlpha = rnd(.03, .16); x.fillRect(0, b * bh, w, bh);
+    const wob = rnd(4, 16), ph = rnd(0, 6), eye = rnd(-.2, 1.2) * w; for (let i = 0; i < bh * 1.1; i++) { x.globalAlpha = rnd(.03, .2); x.strokeStyle = rnd() < .68 ? dark : light; x.lineWidth = rnd(.4, 2.2); x.beginPath(); const y0 = b * bh + rnd(-6, bh + 6), m = (y0 - b * bh) / bh - .5; for (let u = 0; u <= w; u += 24) { const d = (u - eye) / 170, y = y0 + Math.sin(u / 210 + ph) * wob * .5 + m * 26 * Math.exp(-d * d); u ? x.lineTo(u, y) : x.moveTo(u, y); } x.stroke(); }
+    for (let i = 0; i < 500; i++) { x.globalAlpha = rnd(.08, .35); x.fillStyle = '#120804'; x.fillRect(rnd(0, w), b * bh + rnd(0, bh), rnd(4, 22), .8); }
+    x.globalAlpha = .8; x.fillStyle = '#0d0603'; x.fillRect(0, b * bh, w, 1.6); x.restore(); } };
+const walnut = srgb(canvas(2048, 1024, grain('#43260f', '#1d0e05', '#7a4a22', 5))), walnutBump = canvas(1024, 512, grain('#808080', '#404040', '#a8a8a8', 5));
+const mahogany = srgb(canvas(512, 512, grain('#5e2a12', '#2a1006', '#96512a', 1)));
+
+// ---- the table. Its top holds a dim, blurred reflection of what stands on it.
+const TW = 3, TD = 1.75, TZ = -.28, plane = new THREE.PlaneGeometry(TW, TD), mirror = new Reflector(plane, { textureWidth: 1024, textureHeight: 768, clipBias: .001, multisample: 0 }), rt = mirror.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
+const reflect = { tR: { value: rt.texture }, uR: mirror.material.uniforms.textureMatrix };
+const topMat = solid({ map: walnut, bumpMap: walnutBump, bumpScale: .5, roughness: .46, clearcoat: .35, clearcoatRoughness: .32, envMapIntensity: .55 }, s => { Object.assign(s.uniforms, reflect);
+  s.vertexShader = s.vertexShader.replace('void main() {', 'uniform mat4 uR;varying vec4 vR4;varying vec3 vWp;void main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvR4=uR*vec4(position,1.);vWp=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D tR;varying vec4 vR4;varying vec3 vWp;void main() {').replace('#include <dithering_fragment>', 'vec3 E=normalize(cameraPosition-vWp);float F=.05+.5*pow(1.-max(E.y,0.),3.2);vec2 u=vR4.xy/vR4.w+(diffuseColor.rg-.1)*.012;vec3 rr=textureLod(tR,u,2.2).rgb*.6+textureLod(tR,u,3.6).rgb*.4;gl_FragColor.rgb+=min(rr,vec3(1.5))*F*(.6+diffuseColor.r*2.);\n#include <dithering_fragment>'); });
+const top = new THREE.Mesh(plane, topMat); top.rotation.x = -Math.PI / 2; top.position.set(0, Y, TZ); top.receiveShadow = true; mirror.rotation.copy(top.rotation); mirror.position.copy(top.position);
+let inside = false; top.onBeforeRender = (r, s, c) => { if (inside || c !== cam) return; inside = true; mirror.updateMatrixWorld(); const v = top.visible; top.visible = false; mirror.onBeforeRender(r, s, c); top.visible = v; inside = false; };
+room.add(top); const apron = put(at(new THREE.Mesh(new RoundedBoxGeometry(TW + .04, .06, TD + .04, 3, .012), solid({ map: mahogany, roughness: .5, clearcoat: .3 })), 0, Y - .0312, TZ), room, false);
+
+// ---- a leather writing pad under the book
+const hide = canvas(512, 512, (x, w, h) => { x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const a = rnd(0, w), b = rnd(0, h), r = rnd(1.5, 5); x.fillStyle = `rgba(${rnd() < .5 ? '40,40,40' : '215,215,215'},.16)`; x.beginPath(); x.ellipse(a, b, r, r * rnd(.5, 1), rnd(0, 3), 0, 7); x.fill(); } }, 3, 2);
+const pad = put(at(new THREE.Mesh(new RoundedBoxGeometry(.60, .006, .42, 3, .0028), solid({ color: '#1d2a20', bumpMap: hide, bumpScale: .5, roughness: .62, sheen: .3, sheenRoughness: .5 })), .0, Y + .003, .0)); export const PAD = Y + .006;
+export const brass = solid({ color: '#c08d3c', metalness: 1, roughness: .3, envMapIntensity: 1.5 }), oldBrass = solid({ color: '#8a6730', metalness: 1, roughness: .44, envMapIntensity: 1.3 }), black = solid({ color: '#0b0a09', roughness: .55 }), wood = solid({ map: mahogany, roughness: .4, clearcoat: .55, clearcoatRoughness: .25 });
+for (const [w, h, x, z] of [[.565, .0012, 0, .194], [.565, .0012, 0, -.194], [.0012, .388, .283, 0], [.0012, .388, -.283, 0]]) put(at(new THREE.Mesh(new THREE.BoxGeometry(w, .0006, h), brass), x, PAD, z), room, false);
+
+// ---- shelves of the library that keeps such books
+{ const sh = new THREE.Group(), side = solid({ map: mahogany, roughness: .7 }), Z = -1.62; for (let r = 0; r < 6; r++) sh.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.6, .028, .26), side), 0, -.62 + r * .36, Z)); for (const x of [-1.72, -.62, .56, 1.68]) sh.add(at(new THREE.Mesh(new THREE.BoxGeometry(.05, 2.1, .28), side), x, .3, Z + .012)); sh.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, .02), black), 0, .3, Z - .13));
+  const spine = srgb(canvas(64, 256, (x, w, h) => { x.fillStyle = '#d8d0c4'; x.fillRect(0, 0, w, h); for (const y of [.1, .13, .3, .33, .66, .69, .88, .91]) { x.fillStyle = '#ffcf6a'; x.fillRect(4, y * h, w - 8, 2); } x.fillStyle = 'rgba(30,14,6,.75)'; x.fillRect(5, h * .16, w - 10, h * .11); x.fillStyle = '#ffd88a'; x.fillRect(16, h * .19, w - 32, 3); x.fillRect(20, h * .225, w - 40, 2); const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(.35, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }));
+  const L = []; for (let r = 0; r < 5; r++) for (let x = -2.2; x < 2.2;) { const w = rnd(.018, .052), h = rnd(.2, .305); if ([-1.72, -.62, .56, 1.68].some(p => Math.abs(p - x - w / 2) < .045 + w / 2)) { x += .012; continue; } if (rnd() < .035) { x += rnd(.04, .12); continue; } L.push([x + w / 2, -.606 + r * .36 + h / 2, w * .96, h, rnd() < .06 ? rnd(-.12, .12) : 0]); x += w; }
+  const B = new THREE.InstancedMesh(new RoundedBoxGeometry(1, 1, 1, 2, .12), solid({ map: spine, roughness: .55, envMapIntensity: .8 }), L.length), o = new THREE.Object3D(), c = new THREE.Color(), pal = ['#4a1a12', '#5a2c14', '#22301f', '#1b2636', '#3a2416', '#6b4a22', '#2a1712', '#461f24']; L.forEach(([x, y, w, h, t], i) => { o.position.set(x, y, Z + rnd(.0, .03)); o.rotation.z = t; o.scale.set(w, h, .19); o.updateMatrix(); B.setMatrixAt(i, o.matrix); B.setColorAt(i, c.set(pal[rnd(0, pal.length) | 0]).multiplyScalar(rnd(.7, 1.5))); }); B.frustumCulled = false; sh.add(B); room.add(sh); const far = sh.clone(); far.rotation.y = Math.PI; far.position.z = 1.35; room.add(far); }
+const shelfLight = new THREE.PointLight(0xff9a4a, 0, 3, 1.6); shelfLight.position.set(.95, .32, -1.05); room.add(shelfLight); const farLight = new THREE.PointLight(0xffa860, 0, 3.2, 1.5); farLight.position.set(.5, .7, 2.35); room.add(farLight);
+
+// ---- other volumes, lying shut
+{ const g = new THREE.Group(); let y = 0; for (const [w, h, d, r, col] of [[.21, .036, .30, .06, '#4a1a14'], [.205, .03, .295, -.09, '#3b1812'], [.2, .034, .285, .17, '#54241a']]) { const v = new THREE.Group(), cloth = solid({ color: col, bumpMap: hide, bumpScale: .4, roughness: .6 }), leaf = solid({ color: '#b39a6a', roughness: .95 });
+    for (const k of [0, 1]) v.add(at(new THREE.Mesh(new RoundedBoxGeometry(w, .0036, d, 2, .0016), cloth), 0, .0018 + k * (h - .0036), 0)); v.add(at(new THREE.Mesh(new THREE.BoxGeometry(w - .012, h - .0074, d - .012), leaf), .002, h / 2, 0)); const s = at(new THREE.Mesh(new THREE.CylinderGeometry(h / 2, h / 2, d, 20, 1, false, Math.PI, Math.PI), cloth), -w / 2, h / 2, 0); s.rotation.x = Math.PI / 2; s.scale.x = .4; v.add(s); v.position.y = y; v.rotation.y = r; g.add(v); y += h; }
+  g.position.set(-.66, Y, -.02); g.rotation.y = .35; put(g); }
+
+// ---- the oil lamp
+const lathe = (pts, m, n = 48) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n), m);
+const LX = .62, LZ = -.34, lampG = new THREE.Group(); lampG.position.set(LX, Y, LZ); lampG.add(lathe([[0, 0], [.058, 0], [.06, .004], [.056, .010], [.04, .016], [.018, .026], [.012, .05], [.013, .07], [.022, .082], [.044, .096], [.052, .115], [.046, .134], [.026, .146], [.02, .150], [.021, .158], [.027, .161], [.027, .166], [.014, .169], [0, .169]], brass, 64));
+const chim = lathe([[.024, .163], [.026, .175], [.036, .20], [.036, .222], [.026, .25], [.02, .285], [.0195, .335], [.021, .34]], solid({ color: '#ffe9c8', transparent: true, opacity: .13, roughness: .06, envMapIntensity: 2.4, side: THREE.DoubleSide, depthWrite: false }), 40); chim.renderOrder = 5;
+const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .003, 16), brass); wheel.rotation.z = Math.PI / 2; wheel.position.set(.034, .156, 0); lampG.add(wheel);
+const flame = lathe([[0, 0], [.0045, .004], [.0066, .012], [.0052, .024], [.0024, .036], [0, .046]], new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.1, .85) }), 20), core = lathe([[0, 0], [.011, .006], [.015, .02], [.010, .04], [0, .064]], new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .2, .04), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), 20); flame.position.y = core.position.y = .172; core.renderOrder = 6; put(lampG); lampG.add(chim, flame, core); chim.receiveShadow = false;
+const glow = new THREE.PointLight(0xffa550, 0, 2.6, 1.7); glow.position.set(LX, Y + .2, LZ); room.add(glow);
+
+// ---- the camera: mahogany, brass and black bellows. The lens looks along -z.
+// The ground glass at the back shows what the lens sees, upside down, as it did for the photographer.
+const seen = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, samples: 4 }), seeing = new THREE.PerspectiveCamera(44, 1, .02, 6), glassMat = new THREE.ShaderMaterial({ uniforms: { t: { value: seen.texture }, k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'varying vec2 v;uniform sampler2D t;uniform float k;float r(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=vec3(0.);for(int i=0;i<9;i++)c+=texture2D(t,1.-v+(vec2(mod(float(i),3.),floor(float(i)/3.))-1.)*.003).rgb;c/=9.;vec2 q=v-.5;c=c*vec3(.86,1.,.95)*(1.15-1.7*dot(q,q))*k+.035*vec3(.8,1.,.95);vec2 g=abs(fract(v*4.)-.5);c*=1.-.35*smoothstep(.492,.497,max(g.x,g.y));gl_FragColor=vec4(c*(.94+.12*r(floor(v*420.))),1.);}' });
+export function look(gl) { const v = rigCam.visible; rigCam.visible = false; seeing.position.copy(lensAt); seeing.rotation.set(-.12, rigCam.rotation.y, 0, 'YXZ'); seeing.updateMatrixWorld(); const a = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false; gl.setRenderTarget(seen); gl.clear(); gl.render(scene, seeing); gl.setRenderTarget(null); gl.shadowMap.autoUpdate = a; rigCam.visible = v; glassMat.uniforms.k.value = 1; }
+export const rigCam = new THREE.Group(); export const LENS = .118; // height of the lens above the table
+{ const g = rigCam, B = (w, h, d, m, x, y, z, r = .003) => g.add(at(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) * .45)), m), x, y, z));
+  B(.12, .012, .24, wood, 0, .022, 0); for (const x of [-.052, .052]) for (const z of [-.105, .105]) { const f = lathe([[0, 0], [.009, 0], [.010, .004], [.006, .010], [.006, .017], [0, .017]], brass, 20); f.position.set(x, 0, z); g.add(f); }
+  for (const x of [-.046, .046]) B(.004, .003, .22, brass, x, .0295, 0, .001);
+  const frame = (z, w, h, t, d) => { for (const x of [-1, 1]) B(t, h, d, wood, x * (w - t) / 2, .03 + h / 2, z); for (const y of [0, 1]) B(w, t, d, wood, 0, .03 + t / 2 + y * (h - t), z); }; frame(.088, .176, .176, .015, .024); frame(.106, .168, .168, .012, .012);
+  g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(.144, .144), glassMat), 0, LENS, .108));
+  B(.118, .124, .014, wood, 0, .03 + .062 + .012, -.074); for (const x of [-.063, .063]) B(.007, .115, .010, brass, x, .088, -.074, .002);
+  const n = 26, P = [], I = []; for (let i = 0; i <= n; i++) { const u = i / n, z = mix(-.066, .08, u), s = mix(.05, .076, u) - (i % 2) * .0075, c = s * .84; for (const [x, y] of [[-c, -s], [c, -s], [s, -c], [s, c], [c, s], [-c, s], [-s, c], [-s, -c]]) P.push(x, LENS - .004 * (1 - u) + y, z); } for (let i = 0; i < n; i++) for (let j = 0; j < 8; j++) { const a = i * 8 + j, b = i * 8 + (j + 1) % 8; I.push(a, a + 8, b, b, a + 8, b + 8); }
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); bg.setIndex(I); const bf = bg.toNonIndexed(); bf.computeVertexNormals(); g.add(new THREE.Mesh(bf, solid({ color: '#17100d', roughness: .5, side: THREE.DoubleSide, sheen: .3 })));
+  const barrel = lathe([[.012, 0], [.040, 0], [.041, .004], [.034, .008], [.0315, .012], [.0315, .034], [.0345, .036], [.0345, .042], [.0315, .044], [.0315, .062], [.0355, .065], [.0365, .074], [.033, .077], [.028, .076], [.0265, .064], [.0265, .05]], brass, 72); barrel.rotation.x = -Math.PI / 2; barrel.position.set(0, LENS, -.081); g.add(barrel);
+  const knob = lathe([[0, 0], [.004, 0], [.004, .012], [.0085, .013], [.0085, .02], [.0, .021]], brass, 24); knob.rotation.z = -Math.PI / 2; knob.position.set(.0315, LENS, -.105); g.add(knob);
+  for (const s of [-1, 1]) { const k = lathe([[0, 0], [.004, 0], [.004, .008], [.0105, .009], [.0105, .016], [0, .017]], brass, 24); k.rotation.z = -s * Math.PI / 2; k.position.set(s * .06, .022, .03); g.add(k); } }
+const lensMat = solid({ color: '#05080c', roughness: .04, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .8, emissive: '#ffffff', emissiveIntensity: 0 }), eye = new THREE.Mesh(new THREE.SphereGeometry(.045, 48, 24, 0, 7, 0, .63), lensMat); eye.rotation.x = -Math.PI / 2; eye.position.set(0, LENS, -.081 - .064 + .037); rigCam.add(eye);
+const pupil = new THREE.Mesh(new THREE.CircleGeometry(.011, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 0), transparent: true, blending: THREE.AdditiveBlending, depthTest: true, depthWrite: false })); pupil.rotation.y = Math.PI; pupil.position.set(0, LENS, -.1475); rigCam.add(pupil); put(rigCam);
+rigCam.position.set(.45, Y, .2); rigCam.rotation.y = Math.atan2(.45, .62); // looks at the middle of the photographs
+export const lensAt = new THREE.Vector3(0, LENS, -.155).applyEuler(rigCam.rotation).add(rigCam.position);
+export const lampLight = { flame: 0, glass: 0 }; // both 0 to 1, set by the story
+export function live(t) { const f = lampLight.flame, k = f * (1 + .05 * Math.sin(t * 9.1) + .04 * Math.sin(t * 13.7 + 1) + .03 * Math.sin(t * 3.3)); flame.visible = core.visible = f > .01; flame.scale.set(.6 + .4 * f, f * (1 + .06 * Math.sin(t * 7.3) + .04 * Math.sin(t * 11.9)), .6 + .4 * f); core.scale.copy(flame.scale); glow.intensity = .40 * k; shelfLight.intensity = 1.0 * k; farLight.intensity = 1.5 * f; const g = lampLight.glass; pupil.material.color.setRGB(2.6 * g, 2.3 * g, 1.9 * g); lensMat.emissiveIntensity = .006 * g; }

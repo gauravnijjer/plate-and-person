@@ -97,13 +97,17 @@ float g=n(vR*uEdge)*.6+n(vR*uEdge*.27+4.)*.4;
 float s=smoothstep(g-.22,g+.22,uReveal*1.5-.25)*fade,a=s*uOpacity;
 if(uDust>.5&&distance(gl_PointCoord,vec2(.5))>.5)discard;
 #ifdef SEA
+#if defined(CROWD)||defined(HAIR)
+gl_FragColor=vec4(c*a,s*clamp(uOpacity*5.,0.,1.));
+#else
 gl_FragColor=vec4(c*a,s*.92*clamp(uOpacity*5.,0.,1.));
+#endif
 #else
 gl_FragColor=vec4(c*a,a);
 #endif
 }`;
-export function headMaterial(sea) {
-  return new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, defines: sea ? { SEA: 1 } : {}, transparent: true, premultipliedAlpha: true,
+export function headMaterial(sea, more = {}) {
+  return new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, defines: { ...(sea ? { SEA: 1 } : {}), ...more }, transparent: true, premultipliedAlpha: true,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: { ...shared, uReveal: { value: 1 }, uOpacity: { value: 1 }, uFade: { value: new THREE.Vector4(.095, .2, .075, .15) }, uDust: { value: 0 }, uShMap: { value: null }, uSh: { value: new THREE.Matrix4() }, uScale: { value: 1 }, uShOn: { value: 0 },
       ...(sea ? {} : { uLa: { value: Array.from({ length: 48 }, () => new THREE.Vector4()) }, uLb: { value: Array.from({ length: 48 }, () => new THREE.Vector4(0, 0, 1, 1)) }, uLn: { value: 0 } }) } });

@@ -1,5 +1,6 @@
 // Entry point. The opening plays while the faces, the camera and the face tracker load behind it.
 import { cfg } from './config.js';
+import { raceHere } from './guess.js';
 import { sound } from './sound.js';
 const $ = i => document.getElementById(i), root = $('intro'), words = $('intro-words'), about = $('about');
 const N = 10, beats = () => cfg.opening.split('\n').filter(Boolean).map(b => b.split(' / '));
@@ -14,7 +15,7 @@ export const intro = { active: false, begun, get waiting() { return waiting; }, 
 const step = d => { if (waiting || !intro.active || leaving) return; const from = goal >= 0 ? goal : t; goal = Math.max(0, d > 0 ? Math.floor(from + .0001) + 1 : Math.ceil(from - .35) - 1); if (goal >= N) { goal = -1; skip(); } };
 export const skip = () => { if (intro.active && !leaving && !waiting) leaving = performance.now(); };
 $('skip').onclick = skip;
-const ask = () => { waiting = true; intro.active = true; by = 'page'; document.body.classList.add('gated'); $('gate-words').replaceChildren(...cfg.gate.split('\n').filter(Boolean).map(t => Object.assign(document.createElement('p'), { textContent: t }))); gate.hidden = false; };
+const ask = () => { waiting = true; intro.active = true; by = 'page'; document.body.classList.add('gated'); $('gate-words').replaceChildren(...(raceHere && cfg.race && cfg.machine ? cfg.gate.replace('age, gender and mood', 'age, gender, race and mood') : cfg.gate).split('\n').filter(Boolean).map(t => Object.assign(document.createElement('p'), { textContent: t }))); gate.hidden = false; };
 const start = () => { if (!waiting) return; waiting = false; document.body.classList.remove('gated'); gate.inert = true; setTimeout(() => { gate.hidden = true; }, 1200); open(); sound.wake(); if (!intro.play('page')) t = N; };
 $('begin').onclick = start;
 addEventListener('keydown', e => { if (!intro.active || about.open || e.target.closest?.('#panel')) return; if (waiting) { if (e.key === 'Enter' && !e.target.closest?.('button')) { e.preventDefault(); start(); } return; } const f = { Escape: skip, ArrowRight: () => step(1), ArrowLeft: () => step(-1), ...(e.target.closest?.('button') ? {} : { Enter: () => step(1), ' ': () => step(1) }) }[e.key]; if (f) { e.preventDefault(); e.stopImmediatePropagation(); f(); } }, true);

@@ -9,6 +9,7 @@ import { gl, scene, cam, CAM, TAN, rig, view, light, casters, every, onSize, clo
 import { Relief } from './relief.js';
 import { Glass, Plate, Iris, Choice, Blanks } from './stage.js';
 import { Self } from './self.js';
+import { Crowd } from './crowd.js';
 import { Guess } from './guess.js';
 
 const $ = i => document.getElementById(i), video = $('mirror');
@@ -22,7 +23,7 @@ for (const id of ['idle', 'prompt']) new Relief($(id), { z: .16, sel: '.line', b
 const deck = n => { let d = []; return () => { if (!d.length) { d = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } } return d.pop(); }; };
 const [data, db] = await Promise.all([loadHeads(), fetch('data/plates.json').then(r => r.json())]);
 const deal = deck(data.count), only = db.plates.findIndex(p => p.id === new URLSearchParams(location.search).get('plate')); let upcoming = only >= 0 ? only : deal(); // who comes next is known early, so their model can be ready
-const nextHead = () => { const k = upcoming; upcoming = only >= 0 ? only : deal(); return k; }, head = new LiveHead(data, scene), sea = new Sea(data, scene), tracker = new Tracker(video), guess = new Guess(tracker); casters.push(() => head.forBeam());
+const nextHead = () => { const k = upcoming; upcoming = only >= 0 ? only : deal(); return k; }, head = new LiveHead(data, scene), sea = new Sea(data, scene), crowd = new Crowd(data, db.plates.map(p => p.id), scene, g => gl.compileAsync(g, cam, scene).catch(() => {})), tracker = new Tracker(video), guess = new Guess(tracker); casters.push(() => head.forBeam());
 tracker.init(intro.begun).catch(e => { console.error(e); tracker.error = 'Face tracking could not start.'; });
 
 // ---- words
@@ -48,8 +49,8 @@ const enter = {
   refuse() { on('quote', false); on('note', false); show($('source'), 0); show($('record'), 0); list = null; shake.reset(); go('refuse'); },
   crowd() { say(''); show($('credit'), 0); blanks.add(self.tag, self.slip); self.la = 0; self.tag.visible = false; setCfg({ blanks: Math.min(500, cfg.blanks + 1) }); go('crowd'); },
   context() { tracker.prepare(); go('context'); }, record() { say(''); choice.on = false; if (cfg.machine) guess.prepare(); go('record'); },
-  judge() { say(''); shake.reset(); tb = 0; self.reset(); lines($('credit'), split(cfg.credit)); go('judge'); },
-  back() { on('photo', false); show($('record'), 0); given = true; fresh = true; tracker.full = true; guess.clear(); self.reset(); go('back'); }, ask() { say(''); go('ask'); }, more() { go('more'); $('open-about').classList.add('call'); },
+  judge() { say(''); shake.reset(); tb = 0; self.reset(); lines($('credit'), [...split(cfg.credit), ...(guess.box ? split(cfg.raceCredit) : [])]); go('judge'); },
+  back() { on('photo', false); show($('record'), 0); given = true; fresh = true; crowd.prepare(head.id, cam.aspect); tracker.full = true; guess.clear(); self.reset(); go('back'); }, ask() { say(''); go('ask'); }, more() { go('more'); $('open-about').classList.add('call'); },
   turn() { say(''); show($('record'), 0); on('photo', true); $('label').classList.add('struck'); show($('source'), 0); list = null; aimed = false; go('turn'); }, depart() { clearWords(); choice.on = false; show($('credit'), 0); $('open-about').classList.remove('call'); from = place(); go('depart'); }, sea() { head.group.visible = false; given = tracker.full = false; guess.clear(); guess.open = false; self.print = ''; lines($('idle'), split(cfg.idle)); idleAt = now; plate.crack = 0; demo = null; seen = 0; go('sea'); head.fetchHair(db.plates[upcoming].id); } };
 let given = false, fresh = false, aimed = false, idleAt = 0, pose = null, first = true, from = null; const cur = { q: new THREE.Quaternion(), w: {}, gaze: [0, 0], eye: [.5, .45], span: .12 };
 const place = () => ({ p: head.group.position.clone(), s: head.group.scale.x });
@@ -110,7 +111,7 @@ const MOOD = { sea: () => ({ power: .6, cone: .18, key: .9, x: 0, y: 0, env: .42
   hold: () => ({ power: .55, cone: .115, key: 1, x: 0, y: .03, env: .34 }), held: () => ({ power: 1.2, cone: .12, key: 1.1, x: 0, y: .03, env: .24 }), choose: () => ({ power: .7, cone: .13, key: 1, x: 0, y: .02, env: .36 }), refuse: s => ({ power: .5, cone: .12, key: .95, x: s ? -.1 : 0, y: s ? .02 : .12, env: .32 }), crowd: () => ({ power: .8, cone: .2, key: 1, x: 0, y: .02, env: .42 }),
   context: () => ({ power: .7, cone: .125, key: 1, x: 0, y: .02, env: .3 }), back: () => ({ power: .9, cone: .14, key: .85, x: 0, y: .02, env: .3 }), judge: () => ({ power: .5, cone: .12, key: .8, x: 0, y: .0, env: .26 }), ask: () => ({ power: .45, cone: .13, key: .8, x: 0, y: .0, env: .3 }), more: () => ({ power: .6, cone: .19, key: .95, x: 0, y: 0, env: .42 }),
   record: s => ({ power: .62, cone: .13, key: 1, x: s ? -.18 : 0, y: s ? .02 : .13, env: .34 }), turn: s => ({ power: 1.1, cone: .16, key: 1, x: s ? -.12 : 0, y: s ? .03 : .12, env: .38 }), depart: () => ({ power: .6, cone: .18, key: .9, x: 0, y: 0, env: .4 }) };
-let headFit = 1;
+let headFit = 1, high = 0;
 function draw(dt) {
   const f = pose, a = age(), snap = first && f; if (snap) first = false;
   // The picture is taken: for a while the face no longer answers.
@@ -123,8 +124,9 @@ function draw(dt) {
 
   const seenBy = state === 'crowd' || state === 'more' || state === 'depart' && given || state === 'sea' && now - idleAt < 10 && blanks.t < 60; facing = mix(facing, +seenBy, 1 - Math.exp(-dt * 1.2));
   const want = state === 'crowd' || state === 'more' || state === 'depart' && given ? cfg.seaBright * 1.25 : state === 'sea' ? cfg.seaBright : state === 'depart' ? mix(cfg.seaVisit, cfg.seaBright, ease(a / cfg.depart)) : state === 'mirror' ? 0 : cfg.seaVisit; level = mix(level, want, 1 - Math.exp(-dt / (state === 'mirror' ? .8 : 1.8))); sea.level = level;
+  const gather = (state === 'crowd' || state === 'more' || state === 'depart' && given && a < .5) && crowd.ready && !$('about').open; crowd.update(dt, now, cam.aspect, gather, (cur.eye[0] - .5) * .5, -(cur.eye[1] - .45) * .3); if (crowd.level > 0) sea.level = level * (1 - ease(crowd.level * 1.6));
   if (intro.active) sea.level = level = 0; if ($('about').open) sea.level = level = mix(level, .04, .2);
-  sea.update(dt, now, cam.aspect, TAN, CAM, facing, (cur.eye[0] - .5) * .5, -(cur.eye[1] - .45) * .3); blanks.update(dt, now, sea.level, cam.aspect); choice.update(dt, pick.done ? pick.sel : a > 3.5 ? pick.sel : -1, pick.done ? 1 : pick.held, !!pick.done);
+  sea.update(dt, now, cam.aspect, TAN, CAM, facing, (cur.eye[0] - .5) * .5, -(cur.eye[1] - .45) * .3); blanks.update(dt, now, Math.max(sea.level, crowd.level * cfg.seaBright), cam.aspect, high = gather ? 1 : Math.max(0, high - dt / 5)); choice.update(dt, pick.done ? pick.sel : a > 3.5 ? pick.sel : -1, pick.done ? 1 : pick.held, !!pick.done);
   iris0 = state === 'hold' ? clamp(a / 2.4) : state === 'held' ? (a < .13 ? 1 + a / .13 : a < .6 ? 2 : a < 2.2 ? 2 * (1 - ease((a - .6) / 1.6)) : 0) : Math.max(0, iris0 - dt); iris.pose(iris0); glass.pose(state === 'mirror' ? a / cfg.mirrorIn : state === 'dissolve' ? 1 : 0, state === 'dissolve' ? (a / cfg.dissolve - .3) / .7 : state === 'mirror' ? 0 : 1, !!demo); plate.update(dt, now, state, a);
   // The room answers to where the visitor stands, as it would through a window.
   const still = state === 'mirror' || state === 'dissolve', mouse = performance.now() - (rig.mt || -1e9) < 4000; rig.px = still ? 0 : f ? (cur.eye[0] - .5) * 2 : mouse ? rig.mx * .7 : 0; rig.py = still ? 0 : f ? -(cur.eye[1] - .45) * 1.2 : mouse ? rig.my * .5 : 0;
@@ -159,4 +161,4 @@ const panel = buildPanel($('panel'), {
 every((dt, t) => { now = t; const live = tracker.read(t * 1000, state === 'sea' ? 120 : 30); pose = demo ? demoFace() : live; view.strain = !!tracker.worker && !demo && state !== 'sea' && age() > 2 && tracker.fps < 14; $('notice').textContent = demo || intro.waiting ? '' : tracker.error; script(); draw(dt);
   panel.status(`${state}, ${age().toFixed(1)} s\n${clock.fps.toFixed(0)} frames/s at ${view.ratio.toFixed(2)}x, tracking ${tracker.fps.toFixed(0)}/s\n${pose ? `turn ${pose.yaw.toFixed(0)}°, nod ${pose.pitch.toFixed(0)}°, face ${pose.size.toFixed(2)}` : 'no face'}\n${visits} visits${rec ? `, plate ${rec.id}` : ''}`); });
 await gl.compileAsync(scene, cam).catch(() => {}); enter.sea(); head.fetchHair(db.plates[upcoming].id);
-window.__piece = { enter, guess, self, pick, blanks, iris, get facing() { return facing; },  intro, sound, get state() { return state; }, get age() { return age(); }, get pose() { return pose; }, get fps() { return clock.fps; }, view, glass, plate, get step() { return step; }, get rec() { return rec; }, get head() { return head.id; }, get sea() { return sea.items.length; }, tracker, cfg };
+window.__piece = { enter, crowd, guess, self, pick, blanks, iris, get facing() { return facing; },  intro, sound, get state() { return state; }, get age() { return age(); }, get pose() { return pose; }, get fps() { return clock.fps; }, view, glass, plate, get step() { return step; }, get rec() { return rec; }, get head() { return head.id; }, get sea() { return sea.items.length; }, tracker, cfg };

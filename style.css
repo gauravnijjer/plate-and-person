@@ -60,7 +60,7 @@ body.live{cursor:none}
 #own{position:fixed;left:0;right:0;top:69vh;height:1.5em;text-align:center;font-size:calc(clamp(17px,1.9vmin + .3vw,44px)*var(--size));line-height:1.5}
 #own{top:72vh}
 .below #own{top:77vh}
-#credit{position:fixed;left:50%;transform:translateX(-50%);width:min(88vw,46em);top:calc(72vh + 4.4em);text-align:center;text-wrap:balance;font-size:calc(clamp(12px,1.35vmin + .2vw,26px)*var(--size));line-height:1.4}
+#credit{position:fixed;left:50%;transform:translateX(-50%);width:min(88vw,74em);top:calc(72vh + 4.4em);text-align:center;text-wrap:balance;font-size:calc(clamp(12px,1.35vmin + .2vw,26px)*var(--size));line-height:1.4}
 .below #credit{top:calc(77vh + 4em)}
 #choices{position:fixed;left:50%;transform:translateX(-50%);top:66vh;display:flex;gap:2.4vw;justify-content:center;align-items:stretch}
 .choice{width:21vw;padding:1.3em .8em;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(clamp(13px,1.6vmin + .35vw,38px)*var(--size));line-height:1.45}

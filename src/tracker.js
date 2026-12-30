@@ -35,7 +35,7 @@ export class Tracker {
   // A no is a no: do not ask again unless the visitor changes the setting themselves.
   async wait() { try { const p = await navigator.permissions.query({ name: 'camera' }); p.onchange = () => { if (p.state === 'granted') { p.onchange = null; this.open(); } }; } catch {} }
   // Load the outline model shortly before the ending needs it.
-  prepare() { this.worker?.postMessage({ outline: new URL('models/selfie_segmenter.tflite', document.baseURI).href }); }
+  prepare() { this.worker?.postMessage({ outline: new URL('models/selfie_multiclass.tflite', document.baseURI).href, small: new URL('models/selfie_segmenter.tflite', document.baseURI).href }); }
   retry() { clearTimeout(this.t); this.t = setTimeout(() => this.open(), 4000); }
   // Returns null when no one is there. Everything stays in memory; no frame is kept.
   read(now, interval) {
@@ -44,10 +44,11 @@ export class Tracker {
     if (this.worker) { this.busy = true; createImageBitmap(v).then(frame => this.worker.postMessage({ frame, now, full: this.full }, [frame]), () => { this.busy = false; }); return this.face; }
     return this.take(this.lm.detectForVideo(v, now));
   }
-  take(r) { const v = this.video; this.box = null; if (!r) return this.face = null; let best = -1, size = 0;
+  take(r) { const v = this.video; this.box = this.points = null; if (!r) return this.face = null; let best = -1, size = 0;
     r.faceLandmarks.forEach((l, i) => { const h = Math.hypot((l[10].x - l[152].x) * v.videoWidth / v.videoHeight, l[10].y - l[152].y); if (h > size) { size = h; best = i; } });
     this.wire = best < 0 ? null : r.wire?.[best] || null;
     if (best < 0 || !r.facialTransformationMatrixes[best]) return this.face = null;
+    this.points = r.faceLandmarks[best];
     { const L = r.faceLandmarks[best], h = Math.hypot((L[10].x - L[152].x) * v.videoWidth / v.videoHeight, L[10].y - L[152].y); this.box = { x: (L[10].x + L[152].x + L[33].x + L[263].x) / 4, y: (L[10].y + L[152].y) / 2, w: h * v.videoHeight / v.videoWidth, h }; }
     const l = r.faceLandmarks[best], q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(new THREE.Matrix4().fromArray(r.facialTransformationMatrixes[best].data)));
     q.y *= -1; q.z *= -1;                                   // reflect left-right

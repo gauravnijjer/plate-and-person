@@ -1,0 +1,10 @@
+// FairFace (Kärkkäinen and Joo, 2021, CC BY 4.0): a ResNet-34 that sorts a face into one of seven boxes. Weights are stored as small whole numbers, a scale for each channel.
+export const BOXES = ['White', 'Black', 'Latino_Hispanic', 'East Asian', 'Southeast Asian', 'Indian', 'Middle Eastern'];
+const SHAPES = [[7, 7, 3, 64]]; [[64, 3], [128, 4], [256, 6], [512, 3]].reduce((from, [c, n]) => { for (let i = 0; i < n; i++) { const a = i ? c : from; SHAPES.push([3, 3, a, c], [3, 3, c, c]); if (a !== c) SHAPES.push([1, 1, a, c]); } return c; }, 64); SHAPES.push([512, 18]);
+export async function load(tf, url) { const r = await fetch(url); if (!r.ok) throw new Error('No race model'); const buf = await r.arrayBuffer(), last = s => s[s.length - 1], size = s => s.reduce((a, b) => a * b, 1); let f = 0, q = SHAPES.reduce((n, s) => n + last(s) * 8, 0);
+  const W = SHAPES.map(s => { const c = last(s), k = new Float32Array(buf, f, c), b = new Float32Array(buf, f + c * 4, c), n = size(s), i8 = new Int8Array(buf, q, n), w = new Float32Array(n); f += c * 8; q += n; for (let i = 0; i < n; i++) w[i] = i8[i] * k[i % c]; return [tf.tensor(w, s), tf.tensor(b, [c])]; });
+  const run = x => { let i = 0; const conv = (x, stride, pad) => { const [w, b] = W[i++]; return tf.add(tf.conv2d(x, w, stride, pad, 'NHWC', 1, 'floor'), b); };
+    x = tf.maxPool(tf.relu(conv(x, 2, 3)), 3, 2, 1, 'floor'); for (const [c, n] of [[64, 3], [128, 4], [256, 6], [512, 3]]) for (let j = 0; j < n; j++) { const s = !j && c > 64 ? 2 : 1, y = conv(tf.relu(conv(x, s, 1)), 1, 1); x = tf.relu(tf.add(y, s === 2 ? conv(x, 2, 0) : x)); }
+    const [w, b] = W[i]; return tf.softmax(tf.slice(tf.add(tf.matMul(tf.mean(x, [1, 2]), w), b), [0, 0], [-1, 7])); };
+  // rgba: 224 by 224 points.
+  return async rgba => { const n = 224 * 224, v = new Float32Array(n * 3), M = [.485, .456, .406], D = [.229, .224, .225]; for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) v[i * 3 + c] = (rgba[i * 4 + c] / 255 - M[c]) / D[c]; const t = tf.tidy(() => run(tf.tensor(v, [1, 224, 224, 3]))), out = await t.data(); t.dispose(); return Array.from(out); }; }

@@ -1,0 +1,34 @@
+// The gathering at the end: the people of the book, each with their own hair, moustache, headwear and clothes, standing in rows.
+// They wait with eyes closed and turned away. One by one they turn, open their eyes and look at the visitor.
+import * as THREE from 'three';
+import { ease, mix, clamp, CAM, TAN } from './space.js';
+import { headMaterial, geometry, neutral, addExpr, normals, CENTRE_Y } from './heads.js';
+import { cfg } from './config.js';
+const KINDS = [{ HAIR: 1 }, { HAIR: 1, CLOTH: 1 }, { HAIR: 1, WEAR: 1 }, { HAIR: 1, CLOTH: 1, WEAR: 1 }];
+export class Crowd {
+  constructor(d, ids, scene, warm) { this.d = d; this.ids = ids; this.group = new THREE.Group(); this.group.visible = false; scene.add(this.group); this.all = []; this.level = 0; this.warm = warm; this.t = 0; }
+  // Called while the visitor is looking at their own face. The people arrive in memory one after another.
+  prepare(first, aspect) { if (this.all.length || this.failed) return; const wide = aspect > 1, rows = wide ? [6, 7, 8] : [3, 4, 3, 4], want = rows.reduce((a, b) => a + b), rest = this.ids.map((_, i) => i).filter(i => i !== first).sort(() => Math.random() - .5);
+    // The person the visitor has been stands in the front row.
+    const spots = []; rows.forEach((n, r) => { for (let c = 0; c < n; c++) spots.push({ r, n, c, x: (c - (n - 1) / 2) / (n / 2) + (Math.random() - .5) * .16 / n, j: Math.random() - .5, z: Math.random() }); }); const mid = Math.floor(rows[0] / 2), who = [...rest.slice(0, mid), first, ...rest.slice(mid)];
+    this.rows = rows.length; this.wide = wide; this.want = want; this.queue = spots.map((s, i) => ({ ...s, i: who[i] })); this.work ||= new Worker(new URL('./crowd.worker.js', import.meta.url), { type: 'module' }); this.work.onerror = e => { console.warn('No crowd', e.message); this.failed = true; };
+    this.work.onmessage = ({ data }) => { if (data.error) { console.warn('No crowd', data.error); this.failed = true; return; } if (this.next) this.make(this.next, data.out); this.ask(); }; this.ask(); }
+  ask() { this.next = this.queue.shift(); if (this.next) this.work.postMessage({ id: this.ids[this.next.i] }); else this.warm?.(this.group); }
+  make(s, parts) { const d = this.d, id = this.ids[s.i], g = new THREE.Group(), mat = KINDS.map(k => headMaterial(true, k)), skin = headMaterial(true, { CROWD: 1 }), worn = d.wear[id], over = (worn?.wearcloth?.a[1] || 0) > 3e4, on = over || worn?.wearmetal, U = skin.uniforms; U.uFade.value.set(...(over ? [.07, .13, .10, .14] : on ? [.078, .142, .082, .134] : [.095, .2, .075, .15])); for (const m of mat) m.uniforms = U;
+    const geo = geometry(d, d.tri), it = { ...s, id, g, geo, U, open: -1, k: 0, at: 1.2 + Math.random() * 4.2 + (s.i === undefined ? 0 : 0), yaw: (Math.random() < .5 ? -1 : 1) * (.35 + Math.random() * .4), tilt: .12 + Math.random() * .2, s: [Math.random() * 9, Math.random() * 9, Math.random() - .5] }; neutral(d, s.i, geo.attributes.rest.array); this.root(geo, parts.find(p => p.m === 0)); this.lids(it, 0);
+    const head = new THREE.Mesh(geo, skin), order = -3 + (this.rows - s.r) * .1 + s.c * .01; head.renderOrder = order; head.frustumCulled = false; g.add(head);
+    for (const h of parts) { const G = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(h.p, 3); G.setAttribute('position', pos); G.setAttribute('rest', pos); G.setAttribute('normal', new THREE.BufferAttribute(h.n, 4, true)); G.setAttribute('ao', new THREE.BufferAttribute(h.a, 1, true)); G.setAttribute('part', new THREE.BufferAttribute(h.t, 1)); G.setIndex(new THREE.BufferAttribute(h.I, 1)); const m = new THREE.Mesh(G, mat[h.m]); m.renderOrder = order + .005; m.frustumCulled = false; g.add(m); }
+    U.uReveal.value = 1; this.group.add(g); this.all.push(it); }
+  // The scalp is darker where hair grows, so that skin does not shine through between the strands.
+  root(geo, hair) { if (!hair) return; const Q = 160, L = new Uint8Array(Q * Q * Q), c = v => (v + .33) * 170 - .5, p = hair.p; for (let i = 0; i < hair.scalp * 3; i += 9) { const x = c(p[i]) + .5 | 0, y = c(p[i + 1]) - 20.5 | 0, z = c(p[i + 2]) + .5 | 0; if (x >= 0 && y >= 0 && z >= 0 && x < Q && y < Q && z < Q) { const j = (z * Q + y) * Q + x; if (L[j] < 255) L[j]++; } }
+    const V = geo.attributes.rest.array, A = Float32Array.from(this.d.ao, v => v / 255); for (let i = 0; i < A.length; i++) { const x = c(V[i * 3]), y = c(V[i * 3 + 1]) - 21, z = c(V[i * 3 + 2]), X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); if (X < 0 || Y < 0 || Z < 0 || X > Q - 2 || Y > Q - 2 || Z > Q - 2) continue; let s = 0; for (let k = 0; k < 8; k++) { const a = k & 1, b = k >> 1 & 1, e = k >> 2; s += L[((Z + e) * Q + Y + b) * Q + X + a] * (a ? x - X : 1 - x + X) * (b ? y - Y : 1 - y + Y) * (e ? z - Z : 1 - z + Z); } A[i] *= 1 - .86 * ease(clamp(s / 14)); } geo.setAttribute('ao', new THREE.BufferAttribute(A, 1)); }
+  lids(it, n) { if (it.open === n) return; it.open = n; const P = it.geo.attributes.position.array, c = .92 * (1 - n / 8); P.set(it.geo.attributes.rest.array); if (c > 0) { addExpr(this.d, 'eyes_closed_l', c, P); addExpr(this.d, 'eyes_closed_r', c, P); } normals(P, this.d.tri, it.geo.attributes.normal.array); it.geo.attributes.position.needsUpdate = it.geo.attributes.normal.needsUpdate = true; }
+  get ready() { return !this.failed && this.want && this.all.length >= this.want; }
+  clear() { for (const it of this.all) it.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); this.group.clear(); this.all = []; this.want = 0; this.group.visible = false; this.t = 0; }
+  // on: whether they should be there. ex, ey: where the visitor is.
+  update(dt, now, aspect, on, ex, ey) { this.level = clamp(this.level + (on ? dt / 3.2 : -dt / 3)); if (this.level <= 0) { if (this.group.visible) this.clear(); return; } this.group.visible = true; this.t += dt; let busy = false;
+    for (const it of this.all) { const { r } = it, back = r / (this.rows - 1), depth = -.12 - r * .3 - it.z * .1, half = (CAM - depth) * TAN, W = half * aspect, size = this.wide ? mix(.9, .82, back) : mix(.74, .68, back), y = (this.wide ? mix(-.27, .45, back) : mix(-.3, .5, back)) + it.j * .07;
+      it.k = clamp((this.t - it.at) / 2.4); const k = ease(it.k), p = it.g.position, live = Math.sin(now * .5 + it.s[0]); p.set(it.x * W * (this.wide ? .93 : .9), y * half - CENTRE_Y * size, depth);
+      const Y = Math.atan2(ex - p.x, CAM - depth), X = -Math.atan2(ey - y * half, CAM - depth); it.g.rotation.set(mix(it.tilt, X, k) + .012 * live, mix(it.yaw, Y, k) + .02 * Math.sin(now * .31 + it.s[1]), it.s[2] * .08 + .008 * live); it.g.scale.setScalar(size); p.y += .0016 * Math.sin(now * 1.3 + it.s[0]);
+      const e = ease(clamp(this.level * 1.8 - .8 * back * .6 - it.z * .2)); it.U.uOpacity.value = e * mix(1, .5, back); it.g.visible = e > .002; const n = Math.round(clamp(it.k * 1.7 - .5) * 8); if (!busy && n !== it.open) { this.lids(it, n); busy = true; } } }
+}

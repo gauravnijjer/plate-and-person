@@ -2,7 +2,7 @@
 export const SCHEMA = [
   ['Opening and sound', [
     ['gate', 'First screen', 'This work uses your camera.\nYour face will move a sculpture of someone photographed for a British book in 1868.\nNear the end, a program on this device will guess your age, gender and mood.\nYour picture stays on this device. Nothing is recorded or sent.', 'text'],
-    ['openSecs', 'Opening length in seconds (0 is off)', 80, 0, 180, 1], ['sound', 'Sound', true, 'bool'], ['volume', 'Volume', .6, 0, 1, .01], ['journey', 'How much the music builds and darkens', 1, 0, 1, .01],
+    ['openSecs', 'Opening length in seconds (0 is off)', 80, 0, 180, 1], ['sound', 'Sound', true, 'bool'], ['volume', 'Volume', .6, 0, 1, .01], ['shadow', 'Shadow around the visitor’s face', .85, 0, 1, .01], ['journey', 'How much the music builds and darkens', 1, 0, 1, .01],
     ['opening', 'Opening words. One line for each of the ten steps, / breaks a line', 'London, 1868.\nThe British government publishes a book. / It is called The People of India.\nPeople in India rose against British rule in 1857. / Britain now wanted pictures of those it ruled.\nUnder each photograph, the book printed a label. / A tribe, a caste, a type.\nThese are 36 of the people in it.\nThe book prints the names of its photographers. / Of these 36 people, it names two.\nStand where they stood. / The book says some were detained until the photographer came.\nNow we point a camera at them again. / That technology allows this does not make it right.\nNone of them could agree to this. / So we begin by taking the labels away.\nWe do it to look again, / with them at the centre.', 'text']]],
   ['Timing (seconds)', [
     ['arrive', 'Noticing', 1.2, .2, 6, .1], ['mirrorIn', 'Mirror fades in', 3.5, .5, 12, .1],
@@ -50,6 +50,8 @@ export const SCHEMA = [
     ['machine', 'A model guesses age, gender and mood at the end', true, 'bool'],
     ['judge', 'While the machine’s label is up', 'In 1868 it took officers with cameras to do this. / Today a machine does it in a moment.\nCameras now capture faces in the street. / Software sorts them. Police in India use it too.\nThis one did not ask you, and it can be wrong.\nIt prints its guess as a fact, as the book did.\nShake your head to refuse it.', 'text'],
     ['judged', 'If they refused, if not, then after', 'You refused it.\nWe refuse it with you.\nYour label is blank.', 'text'],
+    ['race', 'FairFace guesses race too (works on this computer only, never on the public page)', true, 'bool'],
+    ['raceCredit', 'Source of the race guess', 'Race guessed by FairFace, by Kimmo Kärkkäinen and Jungseock Joo. It learned from photos on Flickr and has only seven boxes to choose from.', 'text'],
     ['credit', 'Source of the machine’s guess', 'Guessed by face-api.js, by Vincent Mühler and Vladimir Mandic.\nIt learned age and gender from photo collections including Wikipedia and IMDB, and mood partly from “images scraped from the web”.', 'text'],
     ['chose', 'After: if they chose, shook their head, or did nothing', 'You looked for a type.\nYou refused to choose. The book did not.\nYou did not choose. The book did.', 'text'],
     ['plan', 'Then, about the book', 'The editors admitted the pictures were taken “without any definite plan”. / The government published them anyway.', 'text'],

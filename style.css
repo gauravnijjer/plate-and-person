@@ -58,8 +58,14 @@ body.live{cursor:none}
 .below #note{margin-top:1.6vh}
 
 #own{position:fixed;left:0;right:0;top:69vh;height:1.5em;text-align:center;font-size:calc(clamp(17px,1.9vmin + .3vw,44px)*var(--size));line-height:1.5}
-#own{top:74vh}
+#own{top:72vh}
 .below #own{top:77vh}
+#credit{position:fixed;left:50%;transform:translateX(-50%);width:min(88vw,46em);top:calc(72vh + 4.4em);text-align:center;text-wrap:balance;font-size:calc(clamp(12px,1.35vmin + .2vw,26px)*var(--size));line-height:1.4}
+.below #credit{top:calc(77vh + 4em)}
+#choices{position:fixed;left:50%;transform:translateX(-50%);top:66vh;display:flex;gap:2.4vw;justify-content:center;align-items:stretch}
+.choice{width:21vw;padding:1.3em .8em;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(clamp(13px,1.6vmin + .35vw,38px)*var(--size));line-height:1.45}
+.below #choices{top:68vh;gap:2.5vw}
+.below .choice{width:29vw;padding:1.3em .4em;font-size:calc(clamp(9px,2.35vw,30px)*var(--size))}
 #own span{position:absolute;left:0;right:0}
 #prompt .line+.line{margin-top:.15em}
 
@@ -119,7 +125,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 @font-face{font-family:Voice;src:url(fonts/inter-latin-300-normal.woff2) format("woff2");font-weight:300}
 @font-face{font-family:Voice;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Book;src:url(fonts/old-standard-tt-latin-400-normal.woff2) format("woff2")}
-.r3 :is(#own,#prompt,#idle,#source,#intro,#plate,#record,#corner button,#skip){font-family:Voice,sans-serif;font-weight:300;color:transparent;text-shadow:none}
+.r3 :is(#choices,#credit,#own,#prompt,#idle,#source,#intro,#plate,#record,#corner button,#skip){font-family:Voice,sans-serif;font-weight:300;color:transparent;text-shadow:none}
 .r3 #corner button,.r3 #skip{opacity:1;border-color:transparent;pointer-events:auto}
 .r3 #quote{font-family:Book,serif;font-weight:400;font-size:calc(clamp(18px,2vmin + .3vw,46px)*var(--size));line-height:1.36}
 .r3 .line{transition:none;opacity:1}

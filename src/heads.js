@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ease, mix } from './space.js';
 import { cfg } from './config.js';
 import { unpack } from './unpack.js';
 
@@ -211,18 +212,21 @@ export class Sea {
     // Best of several candidates, so faces do not pile up.
     let best = -1; for (let n = 0; n < 12; n++) { const c = [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random()];
       const m = Math.min(9, ...this.items.filter(o => o !== it && o.at).map(o => Math.hypot(o.at[0] - c[0], o.at[1] - c[1], .5 * (o.at[2] - c[2])))); if (m > best) { best = m; it.at = c; } }
-    it.age = first ? Math.random() : 0; it.life = .7 + Math.random() * .6; it.s = Array.from({ length: 6 }, () => Math.random() * 2 - 1);
+    it.age = first ? Math.random() : 0; it.life = .7 + Math.random() * .6; it.s = Array.from({ length: 6 }, () => Math.random() * 2 - 1); it.open = 0; it.f = 0; if (it.shut) it.geo.setIndex(it.shut);
   }
-  update(dt, time, aspect, tan, camZ) {
+  // Open or close the eyes of one face, a little at a time.
+  lids(it, n) { it.open = n; const P = it.geo.attributes.position.array, c = .92 * (1 - n / 6); neutral(this.d, it.id, P); addExpr(this.d, 'eyes_closed_l', c, P); addExpr(this.d, 'eyes_closed_r', c, P); normals(P, n ? this.d.tri : this.d.ext, it.geo.attributes.normal.array); if (!it.shut) { it.shut = it.geo.index; it.full = new THREE.BufferAttribute(this.d.tri, 1); } it.geo.setIndex(n ? it.full : it.shut); it.geo.attributes.position.needsUpdate = it.geo.attributes.normal.needsUpdate = true; }
+  update(dt, time, aspect, tan, camZ, facing = 0, ex = 0, ey = 0) {
     while (this.items.length < cfg.seaCount) { const geo = geometry(this.d, this.d.ext), mat = headMaterial(true), m = new THREE.Mesh(geo, mat); m.frustumCulled = false; const it = { geo, mat, m }; this.items.push(it); this.group.add(m); this.spawn(it, true); if (this.items.length % 4 === 0) break; }
     while (this.items.length > cfg.seaCount) { const it = this.items.pop(); this.group.remove(it.m); it.geo.dispose(); it.mat.dispose(); }
     this.group.visible = this.level > .002; const k = cfg.seaDrift;
+    { const it = this.items.find(i => i.at[2] < .6 && i.open !== (facing > .5 ? (i.f > .35 ? 6 : i.open) : 0)); if (it) this.lids(it, it.open + (facing > .5 ? 1 : -1)); }
     for (const it of this.items) {
       it.age += dt / (cfg.seaLife * it.life); if (it.age >= 1) this.spawn(it, false);
       const [x, y, z] = it.at, s = it.s, depth = -.25 - z * cfg.seaDepth, half = (camZ - depth) * tan, u = it.age - .5;
       it.m.position.set((x * 1.02 + u * s[0] * .35 * k) * half * aspect, (y * .92 + u * s[1] * .25 * k + .02 * Math.sin(time * .2 + s[2] * 9)) * half - CENTRE_Y * cfg.seaScale, depth);
-      it.m.rotation.set(.12 * s[3] + .06 * Math.sin(time * .11 * k + s[4] * 9), .5 * s[2] + .25 * Math.sin(time * .07 * k + s[5] * 9), .12 * s[4]); it.m.scale.setScalar(cfg.seaScale);
-      const e = Math.sin(Math.PI * it.age) ** 2; it.mat.uniforms.uOpacity.value = e * this.level * (1 - .72 * z); it.mat.uniforms.uReveal.value = .25 + .75 * e;
+      it.m.rotation.set(.12 * s[3] + .06 * Math.sin(time * .11 * k + s[4] * 9), .5 * s[2] + .25 * Math.sin(time * .07 * k + s[5] * 9), .12 * s[4]); it.m.scale.setScalar(cfg.seaScale); it.f = mix(it.f, facing, 1 - Math.exp(-dt * (.55 + .4 * s[0]))); if (it.f > .002) { const k = ease(it.f), p = it.m.position, dz = camZ - depth; it.m.rotation.set(mix(it.m.rotation.x, -Math.atan2(ey - p.y - CENTRE_Y * cfg.seaScale, dz), k), mix(it.m.rotation.y, Math.atan2(ex - p.x, dz), k), it.m.rotation.z * (1 - k)); }
+      const e = Math.sin(Math.PI * it.age) ** 2; it.mat.uniforms.uOpacity.value = e * this.level * (1 - .72 * z) * mix(1, ease(((it.m.position.y + CENTRE_Y * cfg.seaScale) / half + .78) / .42), it.f); it.mat.uniforms.uReveal.value = .25 + .75 * e;
     }
   }
 }

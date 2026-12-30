@@ -44,10 +44,11 @@ export class Tracker {
     if (this.worker) { this.busy = true; createImageBitmap(v).then(frame => this.worker.postMessage({ frame, now, full: this.full }, [frame]), () => { this.busy = false; }); return this.face; }
     return this.take(this.lm.detectForVideo(v, now));
   }
-  take(r) { const v = this.video; if (!r) return this.face = null; let best = -1, size = 0;
+  take(r) { const v = this.video; this.box = null; if (!r) return this.face = null; let best = -1, size = 0;
     r.faceLandmarks.forEach((l, i) => { const h = Math.hypot((l[10].x - l[152].x) * v.videoWidth / v.videoHeight, l[10].y - l[152].y); if (h > size) { size = h; best = i; } });
     this.wire = best < 0 ? null : r.wire?.[best] || null;
     if (best < 0 || !r.facialTransformationMatrixes[best]) return this.face = null;
+    { const L = r.faceLandmarks[best], h = Math.hypot((L[10].x - L[152].x) * v.videoWidth / v.videoHeight, L[10].y - L[152].y); this.box = { x: (L[10].x + L[152].x + L[33].x + L[263].x) / 4, y: (L[10].y + L[152].y) / 2, w: h * v.videoHeight / v.videoWidth, h }; }
     const l = r.faceLandmarks[best], q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(new THREE.Matrix4().fromArray(r.facialTransformationMatrixes[best].data)));
     q.y *= -1; q.z *= -1;                                   // reflect left-right
     const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q), yaw = Math.asin(clamp(f.x, -1, 1)) * 57.3, pitch = Math.asin(clamp(f.y, -1, 1)) * 57.3;
